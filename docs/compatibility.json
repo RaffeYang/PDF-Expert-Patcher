@@ -321,6 +321,162 @@
       },
       "manual_evidence": "",
       "signature_check": "Existing Widgets Dmg Extension.appex x86_64 signature invalid; unchanged"
+    },
+    {
+      "schema": 1,
+      "scope": "Installed v1.4.3 read-only identity; v1.4.4 candidates built/tested only in temporary directory, not deployed. TabPatch source_match=False is expected after source change.",
+      "app": {
+        "CFBundleIdentifier": "com.readdle.PDFExpert-Mac",
+        "CFBundleShortVersionString": "3.13.8",
+        "CFBundleVersion": "1191"
+      },
+      "app_identity": {
+        "path": "/Applications/PDF Expert.app",
+        "executable_sha256": "06283c402321f25dbd1bf820a267a73ea9826a669faf92ed0fb4cacf6d4e5bca",
+        "slices": [
+          {
+            "index": 0,
+            "architecture": "x86_64",
+            "patch_load_paths": [
+              "/Users/RaffeYang/Library/PEPatch/TabPatch.dylib",
+              "/Users/RaffeYang/Library/PEPatch/SidebarPatch.dylib",
+              "/Users/RaffeYang/Library/PEPatch/ToolbarPatch.dylib",
+              "/Users/RaffeYang/Library/PEPatch/KeychainFix.dylib"
+            ]
+          },
+          {
+            "index": 1,
+            "architecture": "arm64",
+            "patch_load_paths": [
+              "/Users/RaffeYang/Library/PEPatch/TabPatch.dylib",
+              "/Users/RaffeYang/Library/PEPatch/SidebarPatch.dylib",
+              "/Users/RaffeYang/Library/PEPatch/ToolbarPatch.dylib",
+              "/Users/RaffeYang/Library/PEPatch/KeychainFix.dylib"
+            ]
+          }
+        ]
+      },
+      "patches": [
+        {
+          "patch": "TabPatch",
+          "project_version": "1.4.3",
+          "tracked": true,
+          "installed_sha256": "e623f6a36bc962f1b79a9f0fda0f5b2111adceaf2ebe94b1464292729d267e1a",
+          "metadata_valid": true,
+          "matches_build": true,
+          "matches_source": false,
+          "matches_recipe": true,
+          "source_sha256": "f102d6e6837139f51849a44d05c13db641728558749edf04aefc9f4a399ba919",
+          "built_at": "2026-12-19T12:22:36.112953+00:00",
+          "build_sha256": "e623f6a36bc962f1b79a9f0fda0f5b2111adceaf2ebe94b1464292729d267e1a",
+          "build_metadata_valid": true,
+          "referenced_at_expected_path": true
+        },
+        {
+          "patch": "SidebarPatch",
+          "project_version": "1.4.3",
+          "tracked": true,
+          "installed_sha256": "b1d4c44dea1762311478e0163626b30f5575f414981f464ceee74314ecee983d",
+          "metadata_valid": true,
+          "matches_build": true,
+          "matches_source": true,
+          "matches_recipe": true,
+          "source_sha256": "695ddaf33920a2553e59a97fe737e790c829c0caa611ec83641194857a73ef33",
+          "built_at": "2026-12-19T12:22:38.148709+00:00",
+          "build_sha256": "b1d4c44dea1762311478e0163626b30f5575f414981f464ceee74314ecee983d",
+          "build_metadata_valid": true,
+          "referenced_at_expected_path": true
+        },
+        {
+          "patch": "ToolbarPatch",
+          "project_version": "1.4.3",
+          "tracked": true,
+          "installed_sha256": "b9695ef33bc203d2193e93ea131fc45ed189bb2c46f6baf914a3fb1635deb921",
+          "metadata_valid": true,
+          "matches_build": true,
+          "matches_source": true,
+          "matches_recipe": true,
+          "source_sha256": "c47ecb924b54296e6a3a1b798e0af1303e80d506f8c35ad5914192cd3ebd483f",
+          "built_at": "2026-12-19T12:22:40.231813+00:00",
+          "build_sha256": "b9695ef33bc203d2193e93ea131fc45ed189bb2c46f6baf914a3fb1635deb921",
+          "build_metadata_valid": true,
+          "referenced_at_expected_path": true
+        },
+        {
+          "patch": "KeychainFix",
+          "project_version": "1.4.3",
+          "tracked": true,
+          "installed_sha256": "cc0752be1f749e57bd777a13fc2f6d75174108f9cfd4a6004b96fbbd6bf7b486",
+          "metadata_valid": true,
+          "matches_build": true,
+          "matches_source": true,
+          "matches_recipe": true,
+          "source_sha256": "f1d69894ee8ef3ec010975b24a1d9cb7e921c9f8fd56396404b102c95ff9b9fd",
+          "built_at": "2026-12-19T12:22:41.814920+00:00",
+          "build_sha256": "cc0752be1f749e57bd777a13fc2f6d75174108f9cfd4a6004b96fbbd6bf7b486",
+          "build_metadata_valid": true,
+          "referenced_at_expected_path": true
+        }
+      ],
+      "captured_at": "2026-12-20T12:03:49.262637+00:00",
+      "evidence": "read_only_observation",
+      "host": {
+        "macos": "26.7.4",
+        "architecture": "x86_64"
+      },
+      "automated_tests": "v1.4.4 candidates: PEPATCH_BUILD_DIR=/private/tmp/pepatch-hardening-20261220 PYTHONDONTWRITEBYTECODE=1 ./patch.sh --test; exit 0; 39 Python tests plus AppKit/guard/hook-chain/privacy and temporary deployment integration passed. Old implementation failed duplicate-injection, scalar-ivar and disable regressions before fix.",
+      "manual_validation": {
+        "tab": "pending",
+        "sidebar": "pending",
+        "toolbar": "pending",
+        "context_menu": "pending",
+        "login_restart": "pending",
+        "save_pdf": "pending",
+        "extensions": "pending"
+      },
+      "manual_evidence": "",
+      "id": "2026-12-20-v1.4.4-maintenance-review-no-deployment",
+      "candidate_release": "1.4.4",
+      "candidate_artifacts": [
+        {
+          "schema": 1,
+          "patch": "TabPatch",
+          "project_version": "1.4.4",
+          "source_sha256": "ac529448996526b187a987f2e343e0f14a7bbad2ce8063fcb94abee58ac66de4",
+          "recipe_sha256": "5b109032354698e741cf502f9c60ae689e4df7dbb94d5f83e72e47bec5d50793",
+          "binary_sha256": "4acf454d482d826a51776e3f692ac468da7e92e5a34657a5cfa23c73fcc96b2a",
+          "built_at": "2026-12-20T12:02:48.223128+00:00"
+        },
+        {
+          "schema": 1,
+          "patch": "SidebarPatch",
+          "project_version": "1.4.4",
+          "source_sha256": "695ddaf33920a2553e59a97fe737e790c829c0caa611ec83641194857a73ef33",
+          "recipe_sha256": "5b109032354698e741cf502f9c60ae689e4df7dbb94d5f83e72e47bec5d50793",
+          "binary_sha256": "b1d4c44dea1762311478e0163626b30f5575f414981f464ceee74314ecee983d",
+          "built_at": "2026-12-20T12:03:14.118669+00:00"
+        },
+        {
+          "schema": 1,
+          "patch": "ToolbarPatch",
+          "project_version": "1.4.4",
+          "source_sha256": "c47ecb924b54296e6a3a1b798e0af1303e80d506f8c35ad5914192cd3ebd483f",
+          "recipe_sha256": "5b109032354698e741cf502f9c60ae689e4df7dbb94d5f83e72e47bec5d50793",
+          "binary_sha256": "b9695ef33bc203d2193e93ea131fc45ed189bb2c46f6baf914a3fb1635deb921",
+          "built_at": "2026-12-20T12:02:53.225108+00:00"
+        },
+        {
+          "schema": 1,
+          "patch": "KeychainFix",
+          "project_version": "1.4.4",
+          "source_sha256": "f1d69894ee8ef3ec010975b24a1d9cb7e921c9f8fd56396404b102c95ff9b9fd",
+          "recipe_sha256": "5b109032354698e741cf502f9c60ae689e4df7dbb94d5f83e72e47bec5d50793",
+          "binary_sha256": "cc0752be1f749e57bd777a13fc2f6d75174108f9cfd4a6004b96fbbd6bf7b486",
+          "built_at": "2026-12-20T12:02:54.919964+00:00"
+        }
+      ],
+      "test_log_sha256": "6fb707a086d78e62aa1027900eba7bac5dabbf8c9ee5c2293007096329d2cfc4",
+      "signature_check": "./patch.sh --check outside sandbox: exit 0; nested signature failure seen only inside sandbox, no re-signing performed"
     }
   ]
 }

@@ -11,6 +11,9 @@ for name in TestHost SidebarPatchTest ToolbarPatchTest ContextMenuPatchTest Hook
     -framework Cocoa -framework Security "$ROOT/tests/$name.m" -o "$BUILD_DIR/$name"
 done
 "$BUILD_DIR/TestHost" "$BUILD_DIR/TabPatch.dylib"
+"$BUILD_DIR/TestHost" "$BUILD_DIR/TabPatch.dylib" scalar
+TABPATCH_DISABLE=1 "$BUILD_DIR/TestHost" "$BUILD_DIR/TabPatch.dylib"
+TABPATCH_DISABLE=0 "$BUILD_DIR/TestHost" "$BUILD_DIR/TabPatch.dylib"
 "$BUILD_DIR/SidebarPatchTest" "$BUILD_DIR/SidebarPatch.dylib"
 "$BUILD_DIR/ToolbarPatchTest" "$BUILD_DIR/ToolbarPatch.dylib"
 "$BUILD_DIR/ContextMenuPatchTest" "$BUILD_DIR/ToolbarPatch.dylib"

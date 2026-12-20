@@ -57,6 +57,9 @@ service/account/access-group/data 值。收集读写是否具有不同形状，�
 
 TabPatch：
 
+- `TABPATCH_DISABLE=1` 可临时跳过约束修改并保留原 layout；变量存在即生效（包括值为 `0`）。
+- 私有 ivar 缺失或类型不再为对象时不读取其内容，先收集新版本字段类型证据。
+
 - 无 installed 日志：先查 dylib 加载，而不是重写约束。
 - 有 installed，无 moved：可能 ivar/父视图或 trailing pin 不匹配，检查实际对象类型。
 - 有 moved，视觉不对：检查 LEFT/LEADING、正反方向、等式/不等式、宽度预算和重复 layout。
@@ -71,7 +74,8 @@ KeychainFix：v1.3.1 的严格筛选已导致真实回归，v1.3.2 撤回后用�
 
 ## 4. 新版本从零发现
 
-先保留新版本完整官方快照和旧工作模块备份，不覆盖旧 analysis 证据。
+先取得对应新版本的完整官方安装包，采集已装模块哈希／版本，不覆盖旧 analysis 证据。
+工具不创建或保留本地备份；失败恢复使用官方安装包，临时回滚文件仅用于处理明确报错。
 使用当前架构；以下 x86_64 示例不能直接代表 arm64：
 
 ```bash
@@ -150,5 +154,6 @@ getProcedureAtAddress、decompile。不要假设 getAddressForLabel/getDisassemb
 现有证据：<--check 输出、identity/compatibility 观察、只含非敏感内容的日志>。
 先复现并补失败测试，只修复受影响模块。自动测试和人工验收分别记录。
 不要假设旧 helper 地址或 Hopper MCP 仍可用，不要对正常模块顺手重签或覆盖。
-最终提供：改变的文件、验证命令/结果、尚未验收部分、回滚备份位置和更新后的兼容记录。
+最终提供：改变的文件、验证命令/结果、尚未验收部分、官方重装恢复方式和更新后的兼容记录。
+仅回滚失败时报告错误中保留的临时恢复目录；不宣称存在永久备份。
 ```

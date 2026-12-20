@@ -3,6 +3,10 @@
 #import <Cocoa/Cocoa.h>
 #import <dlfcn.h>
 #import <objc/runtime.h>
+#import <string.h>
+
+static NSUInteger originalLayouts;
+static void OriginalLayout(id self, SEL cmd) { (void)self; (void)cmd; originalLayouts++; }
 
 static NSString * const kID = @"TabPatch.closeLeading";
 
@@ -21,9 +25,12 @@ static NSLayoutConstraint *Find(NSArray *l, id a, NSLayoutAttribute aa, id b, NS
 int main(int argc, char **argv) {
     @autoreleasepool {
         // 1. Register a fake class under PDF Expert's exact ObjC name, with the same ivars.
+        BOOL scalar = argc > 2 && strcmp(argv[2], "scalar") == 0;
+        BOOL disabled = getenv("TABPATCH_DISABLE") != NULL;
         const char *name = "_TtC14PDF_Expert_DMG14TabContentView";
         Class cls = objc_allocateClassPair([NSView class], name, 0);
-        class_addIvar(cls, "closeButton", sizeof(id), log2(sizeof(id)), @encode(id));
+        class_addIvar(cls, "closeButton", sizeof(id), log2(sizeof(id)), scalar ? @encode(uintptr_t) : @encode(id));
+        class_addMethod(cls, @selector(layout), (IMP)OriginalLayout, "v@:");
         class_addIvar(cls, "iconView", sizeof(id), log2(sizeof(id)), @encode(id));
         class_addIvar(cls, "titleView", sizeof(id), log2(sizeof(id)), @encode(id));
         class_addIvar(cls, "titleMaxWidthConstraint", sizeof(id), log2(sizeof(id)), @encode(id));
@@ -40,7 +47,15 @@ int main(int argc, char **argv) {
         [tab addSubview:iconView];
         [tab addSubview:titleView];
         [tab addSubview:closeButton];
-        object_setIvar(tab, class_getInstanceVariable(cls, "closeButton"), closeButton);
+        if (scalar) {
+            // Use a live object's address as scalar bits: old object_getIvar
+            // incorrectly accepts it without risking an invalid-pointer crash.
+            uintptr_t bits = (uintptr_t)(__bridge void *)closeButton;
+            memcpy((char *)(__bridge void *)tab + ivar_getOffset(class_getInstanceVariable(cls, "closeButton")),
+                   &bits, sizeof(bits));
+        } else {
+            object_setIvar(tab, class_getInstanceVariable(cls, "closeButton"), closeButton);
+        }
         object_setIvar(tab, class_getInstanceVariable(cls, "iconView"), iconView);
         object_setIvar(tab, class_getInstanceVariable(cls, "titleView"), titleView);
 
@@ -70,6 +85,18 @@ int main(int argc, char **argv) {
         // 5. Layout twice — second pass proves idempotency.
         [tab layoutSubtreeIfNeeded];
         [tab layoutSubtreeIfNeeded];
+
+        NSUInteger beforeLayout = originalLayouts;
+        [tab layout];
+        CHECK(originalLayouts == beforeLayout + 1, "original layout called exactly once");
+        if (disabled || scalar) {
+            CHECK(Find(tab.constraints, closeButton, NSLayoutAttributeLeading, tab, NSLayoutAttributeLeading) == nil,
+                  "disabled or incompatible tab has no patch constraint");
+            CHECK(btnTrail.active && iconLeft.constant == 12 && titleGTE.constant == 12 && titleEQ.constant == 12,
+                  "disabled or incompatible tab preserves original constraints");
+            printf("TAB GUARD TESTS PASSED\n");
+            return 0;
+        }
 
         // 6. Assertions (padding=8, buttonSize=20, shift=28 — mirrors real app).
         NSLayoutConstraint *btnLead = Find([tab constraints], closeButton, NSLayoutAttributeLeading, tab, NSLayoutAttributeLeading);

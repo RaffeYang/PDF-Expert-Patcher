@@ -14,6 +14,8 @@ PDF Expert 3.13.4 build 1177；App Store 版与未来版本需重新识别模块
 
 TabPatch 的已知类名 `_TtC14PDF_Expert_DMG14TabContentView` 以及 ivar
 `closeButton`、`iconView`、`titleView`、`titleMaxWidthConstraint` 都是私有实现。
+读取 ivar 前要求类型编码为对象；缺失或非对象字段返回 nil，并继续使用既有对象类型与父视图校验。
+`TABPATCH_DISABLE` 存在即跳过约束修改，原始 layout 仍恰好调用一次；值为 `0` 也禁用，取消设置后恢复。
 Sidebar/Toolbar 需调用保存的真实原 IMP，不能漏调用、把自身存为原方法或破坏链。
 AI/翻译面板在旧版是 SwiftUI，隐藏工具栏入口不等于改变其内部视图。
 
@@ -84,3 +86,6 @@ app/多个 dylib/元数据不是单个原子事务。工具用临时文件、串
 
 Python API 不自动退出 app；直接调用 deploy.py 的维护者需先确认目标进程已退出。
 正常用户使用 patch.sh。自动测试直接调用 API，仅针对不会运行的临时替身 app。
+
+`--check` 对预期模块路径在每个架构要求恰好一次；重复注入打印各 slice 计数并失败。
+源码／配方不同仍仅表示身份差异，不自动判定运行兼容失败。

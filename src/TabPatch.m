@@ -18,7 +18,10 @@ static void TPLog(NSString *fmt, ...) {
 
 static id IvarValue(id obj, const char *name) {
     Ivar ivar = class_getInstanceVariable(object_getClass(obj), name);
-    return ivar ? object_getIvar(obj, ivar) : nil;
+    // Private fields can change type across app updates. object_getIvar is
+    // valid only for object ivars; never interpret scalar/pointer bits as id.
+    const char *type = ivar ? ivar_getTypeEncoding(ivar) : NULL;
+    return type && type[0] == '@' ? object_getIvar(obj, ivar) : nil;
 }
 
 static NSLayoutConstraint *First(NSArray *list, BOOL (^pred)(NSLayoutConstraint *)) {
@@ -191,7 +194,7 @@ static void FixConstraints(NSView *tabView) {
 
 static void PatchedLayout(id self, SEL _cmd) {
     static BOOL inFlight = NO;
-    if (!inFlight) {
+    if (!getenv("TABPATCH_DISABLE") && !inFlight) {
         inFlight = YES;
         @try {
             @autoreleasepool { FixConstraints(self); }

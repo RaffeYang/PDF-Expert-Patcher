@@ -77,3 +77,19 @@ v1.4.2 已仅部署 ToolbarPatch 并重新打开应用；主程序／依赖路�
 哈希绑定人工记录。仅确认 context_menu；顶部入口／常用侧栏为既有功能描述，
 本轮未逐项重测，登录／保存／扩展也未扩大确认范围。更新步骤见
 [更新操作指南](update-guide.md)。
+
+## 2026-12-20 v1.4.4 维护加固
+
+本轮开始时真实安装为官网 DMG 3.13.8 build 1191，四模块 v1.4.3；
+`--check` 的注入、签名和构建／源码／配方身份均通过。用户表示当前完美运行，
+未提供逐项操作轮数，因此不补写具体 UI／登录／保存的人工 pass。
+
+v1.4.4 仅在独立临时目录构建与测试，未部署真实 app。新增类型校验和禁用开关的
+替身测试不证明真实新版布局兼容；真实 UI／账号验收仍 pending。
+KeychainFix、SidebarPatch、ToolbarPatch 源码未改，历史人工记录保留原范围。
+
+本轮完整 `--test` 返回 0：39 项 Python 测试，以及 AppKit、TabPatch 字段类型／禁用、
+原 layout 调用、双向 hook 链、诊断隐私和临时 app 部署回归通过。
+真实安装的四模块哈希保持不变；沙盒外 `--check` 返回 0，签名有效。
+修改源码后已装 TabPatch 的 source_match=False 为预期身份差异。
+观察与临时构建候选哈希追加到 compatibility.json 的 observations，不新增人工 pass。

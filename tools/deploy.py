@@ -265,7 +265,10 @@ class Deployment:
             if identity['metadata_valid'] is False:
                 print('  metadata INVALID: ' + identity['metadata_error'])
                 healthy = False
-            present = all(expected in group for group in paths)
+            counts = [group.count(expected) for group in paths]
+            present = all(count == 1 for count in counts)
+            if any(count > 1 for count in counts):
+                print('  duplicate injection: expected exactly one reference per slice; counts=' + str(counts))
             healthy = healthy and present and Path(expected).is_file()
             print('{}: {} ; dylib {}'.format(name, 'injected in all slices' if present else 'MISSING or old path',
                                             'exists' if Path(expected).is_file() else 'MISSING'))

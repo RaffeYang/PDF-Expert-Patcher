@@ -1,4 +1,7 @@
 import importlib.util
+import contextlib
+import io
+import struct
 import json
 import pathlib
 import plistlib
@@ -94,6 +97,45 @@ class DeployTests(unittest.TestCase):
         for name, content in others.items():
             self.assertEqual((self.install / name).read_bytes(), content)
         self.assertFalse(any(args[0] == 'ditto' or str(self.app) in args for args in self.calls))
+
+    def test_check_rejects_duplicate_injection_without_mutation(self):
+        self.engine.install_patches()
+        exe = self.app / 'Contents/MacOS/PDF Expert'
+        original = exe.read_bytes()
+        expected = str(self.install / 'TabPatch.dylib')
+        paths = self.d.load_paths(original)[0]
+        # Append a real duplicate load command; the injector correctly refuses
+        # to create duplicates, so model a malformed external installation here.
+        raw = expected.encode() + b'\0'
+        size = (24 + len(raw) + 7) & ~7
+        command = struct.pack('<6I', 0xc, size, 24, 0, 0, 0)
+        command += raw + b'\0' * (size - 24 - len(raw))
+        duplicate = bytearray(original)
+        count, length = struct.unpack_from('<II', duplicate, 16)
+        duplicate[32 + length:32 + length + size] = command
+        struct.pack_into('<II', duplicate, 16, count + 1, length + size)
+        self.assertEqual(self.d.load_paths(duplicate)[0].count(expected), 2)
+        # A fat fixture needs nonoverlapping offsets for these larger slices.
+        fat = bytearray(0x4000 + len(duplicate))
+        struct.pack_into('>II', fat, 0, 0xcafebabe, 2)
+        struct.pack_into('>5I', fat, 8, 0x1000007, 3, 0x1000, len(original), 12)
+        struct.pack_into('>5I', fat, 28, 0x100000c, 0, 0x4000, len(duplicate), 12)
+        fat[0x1000:0x1000 + len(original)] = original
+        fat[0x4000:] = duplicate
+        struct.pack_into('<II', fat, 0x4000 + 4, 0x100000c, 0)
+        self.assertEqual(paths.count(expected), 1)
+        for data in (duplicate, fat):
+            with self.subTest(slices=len(self.d.load_paths(data))):
+                exe.write_bytes(data)
+                before = {p: p.read_bytes() for root in (self.app, self.install)
+                          for p in root.rglob('*') if p.is_file()}
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    with self.assertRaisesRegex(RuntimeError, 'installation checks failed'):
+                        self.engine.check()
+                self.assertIn('duplicate', output.getvalue().lower())
+                self.assertEqual(before, {p: p.read_bytes() for root in (self.app, self.install)
+                                         for p in root.rglob('*') if p.is_file()})
 
     def test_build_race_is_rejected_before_signing(self):
         self.engine.install_patches()
